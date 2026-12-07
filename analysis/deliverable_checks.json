@@ -35,6 +35,13 @@
       "pages": 18,
       "no_empty_pages": true,
       "split_disjoint": true
+    },
+    "7": {
+      "executed_cells": 31,
+      "figures_verified": 5,
+      "pages": 15,
+      "no_empty_pages": true,
+      "split_disjoint": "CV"
     }
   },
   "student": "Панчишин Володимир",

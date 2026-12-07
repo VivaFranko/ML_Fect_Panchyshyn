@@ -42,7 +42,7 @@ def stable_hash(word):
     return zlib.adler32(word.encode("utf-8"))
 
 
-LABELS = {5: "5-6"}
+LABELS = {5: "5-6", 7: "7-8"}
 
 
 def label(n):

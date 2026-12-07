@@ -16,7 +16,7 @@ assert profile['confirmed'] and profile['number']==20
 checks={'source_hashes':len(manifest),'completed_labs':{},'student':profile['student'],'group':profile['group'],'individual_number':20,'individual_seed':62}
 workspace=next(p for p in ROOT.parents if (p/'_system/studykit').is_dir())
 root_python=workspace/'.venv/Scripts/python.exe'
-for n in [1,2,3,4,5]:
+for n in [1,2,3,4,5,7]:
     out=ROOT/lab_name(n);r=json.loads((out/'results/results.json').read_text(encoding='utf-8'))
     nb=nbformat.read(next(out.glob('Практична*.ipynb')),4);code=[c for c in nb.cells if c.cell_type=='code']
     assert all(c.execution_count is not None for c in code)
@@ -35,15 +35,16 @@ for n in [1,2,3,4,5]:
         sha=hashlib.sha256((out/'results'/f'{name}.png').read_bytes()).hexdigest()
         assert sha in word_images,(n,name,'DOCX')
         assert sha in image_hashes,(n,name,'Notebook')
-    data=np.load(out/'results/split_indices.npz')
-    for i,a in enumerate(data.files):
+    split=out/'results/split_indices.npz'
+    data=np.load(split) if split.exists() else None
+    for i,a in enumerate(data.files if data is not None else []):
         if a.startswith('group_'):continue
         assert len(np.unique(data[a]))==len(data[a])
         for b in data.files[i+1:]:
             if b.startswith('group_'):continue
             assert len(np.intersect1d(data[a],data[b]))==0,(n,a,b)
     document=fitz.open(pdf);lengths=[len(p.get_text().strip()) for p in document];assert min(lengths)>30
-    checks['completed_labs'][n]={'executed_cells':len(code),'figures_verified':len(FIGURES[n]),'pages':len(document),'no_empty_pages':True,'split_disjoint':True}
+    checks['completed_labs'][n]={'executed_cells':len(code),'figures_verified':len(FIGURES[n]),'pages':len(document),'no_empty_pages':True,'split_disjoint':True if data is not None else 'CV'}
     for start in range(0,len(document),8):
         sheet=Image.new('RGB',(1400,2040),'#bcc4ca');draw=ImageDraw.Draw(sheet)
         for i in range(start,min(start+8,len(document))):
