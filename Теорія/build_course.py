@@ -6,6 +6,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / 'project'))
 from course_text import THEORY, TITLES, GOALS
+from common import label, lab_name
 
 def q(prompt, options, answer, why, hint):
     return dict(prompt=prompt, options=options, answer=answer, why=why, hint=hint)
@@ -57,14 +58,14 @@ defense='Чому Dropout=0.5 погіршив результат? Регуля�
 quiz=[q('Dropout під час оцінювання Test…',['Залишається випадковим','Вимикається','Збільшується до 0.9'],1,'У inverted dropout масштабування вже враховано під час навчання. На inference маску не застосовують.','Перевір train/eval режими.'),q('g=[3,4], global norm clipping c=1. Результат?',['[1,1]','[0.6,0.8]','[3,4]'],1,'Норма=5, спільний множник=1/5. Напрям градієнта зберігається.','Це обмеження норми всього вектора.'),q('Нульова активація одного прикладу означає мертвий ReLU?',['Так','Ні, потрібна неактивність на всій діагностичній вибірці','Так, якщо є Dropout'],1,'Окрема нульова відповідь нормальна. Dropout теж дає тимчасові нулі й не є доказом dead neuron.','Розрізни один приклад і всі приклади.'),q('Як чесно порівняти 13 режимів регуляризації?',['Різні Test для кожного','Спільні початкові ваги, split, shuffle і бюджет; вибір за Validation','Обрати найкращий Test'],1,'Контрольоване порівняння ізолює вплив регуляризації. Test не використовується для вибору.','Зміни одну групу умов за раз.')])
 ]
 
-results = {str(i): json.loads((ROOT / f'lab_0{i}/results/results.json').read_text(encoding='utf-8')) for i in range(1, 6)}
+results = {str(i): json.loads((ROOT / lab_name(i) / 'results/results.json').read_text(encoding='utf-8')) for i in range(1, 6)}
 assets = HERE / 'assets'; assets.mkdir(exist_ok=True)
 (assets / 'code').mkdir(exist_ok=True)
 (assets / 'notebooks').mkdir(exist_ok=True)
 for source in (ROOT / 'project').glob('*.py'):
     shutil.copy2(source, assets / 'code' / source.name)
 for i in range(1, 6):
-    plots = list((ROOT / f'lab_0{i}').rglob('*.png'))
+    plots = list((ROOT / lab_name(i)).rglob('*.png'))
     # One real source plot per lab, referenced explicitly in each lesson.
     preferred = ['diagnostics', 'client', 'confusion', 'importance', 'learning_curves'][i-1]
     chosen = next((p for p in plots if preferred in p.stem), plots[0])
@@ -72,7 +73,7 @@ for i in range(1, 6):
     shutil.copy2(chosen, dest)
     lessons[i]['figure'] = f'assets/{dest.name}'
     lessons[i]['figureSource'] = str(chosen.relative_to(ROOT)).replace('\\', '/')
-    notebook = ROOT / f'lab_0{i}/Практична_{i}_Панчишин.ipynb'
+    notebook = ROOT / f'{lab_name(i)}/Практична_{label(i)}_Панчишин.ipynb'
     shutil.copy2(notebook, assets / 'notebooks' / notebook.name)
     lessons[i]['source'] = f'assets/code/lab0{i}.py'
     lessons[i]['notebook'] = f'assets/notebooks/{notebook.name}'

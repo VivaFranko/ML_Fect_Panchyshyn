@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "project"))
 from course_text import TITLES, GOALS, THEORY, FIGURES, SOURCES
 from result_tables import tables, conclusions
+from common import label, lab_name
 from docx import Document
 from docx.shared import Cm, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH as A
@@ -62,7 +63,7 @@ class Report:
         for _ in range(3):
             self.blank()
         self.p(
-            f"ЗВІТ ПРО ВИКОНАННЯ ПРАКТИЧНОЇ РОБОТИ №{n}",
+            f"ЗВІТ ПРО ВИКОНАННЯ ПРАКТИЧНОЇ РОБОТИ №{label(n)}",
             A.CENTER,
             bold=True,
             size=16,
@@ -207,7 +208,7 @@ def make_report(n, data, profile, draft):
     figures = [
         item
         for item in FIGURES[n]
-        if (ROOT / f"lab_{n:02d}/results" / f"{item[0]}.png").exists()
+        if (ROOT / f"{lab_name(n)}/results" / f"{item[0]}.png").exists()
     ]
     r = Report(n, profile, draft)
     r.h("ВСТУП")
@@ -283,7 +284,7 @@ def make_report(n, data, profile, draft):
             index = int(stem.split("_")[1])
             method = list(data["experiments"])[index]
             caption = "Розподіли ваг прихованих шарів: " + method
-        r.figure(ROOT / f"lab_{n:02d}/results" / f"{stem}.png", caption, comment)
+        r.figure(ROOT / f"{lab_name(n)}/results" / f"{stem}.png", caption, comment)
     r.h("ВИСНОВКИ")
     for text in conclusions(n, data):
         r.p(text)
@@ -300,8 +301,8 @@ def make_report(n, data, profile, draft):
     for i, text in enumerate(refs, 1):
         r.p(str(i) + ". " + text.replace("/", "/\u200b"))
     assert (r.tab, r.fig) == (len(rows), len(figures))
-    out = ROOT / f"lab_{n:02d}"
-    path = out / (("Чернетка_" if draft else "") + f"Звіт_ПР_{n}_Панчишин.docx")
+    out = ROOT / f"{lab_name(n)}"
+    path = out / (("Чернетка_" if draft else "") + f"Звіт_ПР_{label(n)}_Панчишин.docx")
     r.d.save(path)
     print("DOCX", path.relative_to(ROOT), "TABLES", r.tab, "FIGURES", r.fig, flush=True)
 
@@ -317,7 +318,7 @@ def make_notebook(n, profile):
         cells.append(nbformat.v4.new_code_cell(clean(s)))
 
     md(
-        f"# Практична робота №{n}\n## {TITLES[n]}\n\nСтудент: {profile.get('student', 'Панчишин (повне ПІБ очікує підтвердження)')}\n\n**Мета:** {GOALS[n]}\n\nДжерело завдання: https://github.com/olehsinkevych/machine-learning\n\n**Відтворення:** середовище Python 3.12, залежності в requirements.txt; перед запуском усієї роботи завантажте дані командою `python download_data.py`. Усі результати нижче отримуються виконанням коду, а не копіюванням готових таблиць."
+        f"# Практична робота №{label(n)}\n## {TITLES[n]}\n\nСтудент: {profile.get('student', 'Панчишин (повне ПІБ очікує підтвердження)')}\n\n**Мета:** {GOALS[n]}\n\nДжерело завдання: https://github.com/olehsinkevych/machine-learning\n\n**Відтворення:** середовище Python 3.12, залежності в requirements.txt; перед запуском усієї роботи завантажте дані командою `python download_data.py`. Усі результати нижче отримуються виконанням коду, а не копіюванням готових таблиць."
     )
     code(
         "from pathlib import Path\nimport sys, os\nfor name in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS']:\n    os.environ.setdefault(name, '2')\nROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / 'project' / 'common.py').is_file())\nsys.path.insert(0, str(ROOT / 'project'))\nimport common\nfrom IPython.display import display, Image\nimport pandas as pd\nimport json"
@@ -356,9 +357,9 @@ def make_notebook(n, profile):
     else:
         code("run()")
     code(
-        f"result_path = ROOT / 'lab_{n:02d}' / 'results' / 'results.json'\nR = json.loads(result_path.read_text(encoding='utf-8'))\nfrom result_tables import tables, conclusions"
+        f"result_path = ROOT / '{lab_name(n)}' / 'results' / 'results.json'\nR = json.loads(result_path.read_text(encoding='utf-8'))\nfrom result_tables import tables, conclusions"
     )
-    data_path = ROOT / f"lab_{n:02d}/results/results.json"
+    data_path = ROOT / f"{lab_name(n)}/results/results.json"
     if data_path.exists():
         r = json.loads(data_path.read_text(encoding="utf-8"))
         items = tables(n, r)
@@ -394,7 +395,7 @@ def make_notebook(n, profile):
             + comment
         )
         code(
-            f"display(Image(filename=str(ROOT / 'lab_{n:02d}' / 'results' / '{stem}.png')))"
+            f"display(Image(filename=str(ROOT / '{lab_name(n)}' / 'results' / '{stem}.png')))"
         )
     md("## Висновки")
     code(f"for text in conclusions({n}, R):\n    print(text)")
@@ -408,7 +409,7 @@ def make_notebook(n, profile):
         },
         "language_info": {"name": "python", "version": "3.12"},
     }
-    path = ROOT / f"lab_{n:02d}" / f"Практична_{n}_Панчишин.ipynb"
+    path = ROOT / f"{lab_name(n)}" / f"Практична_{label(n)}_Панчишин.ipynb"
     path.parent.mkdir(exist_ok=True)
     nbformat.write(book, path)
     print("NOTEBOOK", path.relative_to(ROOT), flush=True)
@@ -428,7 +429,7 @@ if __name__ == "__main__":
     for n in range(1, 6):
         if not args.reports_only:
             make_notebook(n, profile)
-        result = ROOT / f"lab_{n:02d}/results/results.json"
+        result = ROOT / f"{lab_name(n)}/results/results.json"
         if result.exists():
             make_report(
                 n, json.loads(result.read_text(encoding="utf-8")), profile, args.draft

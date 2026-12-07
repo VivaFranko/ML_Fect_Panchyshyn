@@ -1,9 +1,10 @@
 from pathlib import Path
 import nbformat,sys
 from nbclient import NotebookClient
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parent;sys.path.insert(0,str(ROOT/'project'))
+from common import lab_name
 for number in [int(n) for n in sys.argv[1:]] or [1,2,3,5]:
-    path=next((ROOT/f'lab_{number:02d}').glob('Практична*.ipynb'))
+    path=next((ROOT/lab_name(number)).glob('Практична*.ipynb'))
     print('EXECUTING',number,flush=True)
     book=nbformat.read(path,as_version=4)
     try:

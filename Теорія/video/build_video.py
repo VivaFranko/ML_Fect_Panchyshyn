@@ -92,9 +92,9 @@ def diagram(kind):
         return svg(out+text(90,615,'Схема шарів · кількість вузлів скорочена',30))
     if kind=='regularization':
         names=['Baseline','L2 0.01','Dropout 0.5']
-        metrics=json.loads((HERE.parent.parent/'lab_05/results/results.json').read_text(encoding='utf-8'))['experiments']
+        metrics=json.loads((HERE.parent.parent/'lab_05-06/results/results.json').read_text(encoding='utf-8'))['experiments']
         values=[metrics[n]['validation_accuracy'] for n in names]
-        return svg(text(90,80,'Validation accuracy',42)+''.join(text(90,170+j*150,n,36)+f'<rect class="bar" x="410" y="{130+j*150}" width="{v*480}" height="65" rx="5" fill="{("#b5ebc9" if j==0 else "#eea76e")}"/>'+text(835,175+j*150,f'{v:.3f}',34) for j,(n,v) in enumerate(zip(names,values)))+text(90,625,'Дані: lab_05/results/results.json',30))
+        return svg(text(90,80,'Validation accuracy',42)+''.join(text(90,170+j*150,n,36)+f'<rect class="bar" x="410" y="{130+j*150}" width="{v*480}" height="65" rx="5" fill="{("#b5ebc9" if j==0 else "#eea76e")}"/>'+text(835,175+j*150,f'{v:.3f}',34) for j,(n,v) in enumerate(zip(names,values)))+text(90,625,'Дані: lab_05-06/results/results.json',30))
     raise ValueError(kind)
 
 def build():

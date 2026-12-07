@@ -1,4 +1,4 @@
-"""Практична 5: MLP, backpropagation та регуляризація, лише NumPy."""
+"""Практична 5-6: MLP, backpropagation та регуляризація, лише NumPy."""
 
 import json
 import numpy as np

@@ -7,6 +7,7 @@ import pymupdf as fitz
 from PIL import Image,ImageDraw
 ROOT=Path(__file__).resolve().parent;sys.path.insert(0,str(ROOT/'project'))
 from course_text import FIGURES
+from common import label, lab_name
 
 manifest=json.loads((ROOT/'data/sources.json').read_text(encoding='utf-8'))
 for name,v in manifest.items():assert hashlib.sha256((ROOT/'data'/name).read_bytes()).hexdigest()==v['sha256']
@@ -16,12 +17,12 @@ checks={'source_hashes':len(manifest),'completed_labs':{},'student':profile['stu
 workspace=next(p for p in ROOT.parents if (p/'_system/studykit').is_dir())
 root_python=workspace/'.venv/Scripts/python.exe'
 for n in [1,2,3,4,5]:
-    out=ROOT/f'lab_{n:02d}';r=json.loads((out/'results/results.json').read_text(encoding='utf-8'))
+    out=ROOT/lab_name(n);r=json.loads((out/'results/results.json').read_text(encoding='utf-8'))
     nb=nbformat.read(next(out.glob('Практична*.ipynb')),4);code=[c for c in nb.cells if c.cell_type=='code']
     assert all(c.execution_count is not None for c in code)
     assert all(o.output_type!='error' for c in code for o in c.outputs)
     image_hashes={hashlib.sha256(base64.b64decode(o.data['image/png'])).hexdigest() for c in code for o in c.outputs if o.output_type=='display_data' and 'image/png' in o.get('data',{})}
-    doc=out/f'Звіт_ПР_{n}_Панчишин.docx';pdf=doc.with_suffix('.pdf')
+    doc=out/f'Звіт_ПР_{label(n)}_Панчишин.docx';pdf=doc.with_suffix('.pdf')
     from docx import Document
     word=Document(doc);paragraph_text='\n'.join(p.text for p in word.paragraphs)
     assert profile['student'] in paragraph_text and profile['group'] in paragraph_text and profile['teacher'] in paragraph_text
@@ -51,7 +52,7 @@ for n in [1,2,3,4,5]:
         sheet.save(ROOT/'analysis'/f'report_{n}_{start}.jpg')
     print('REPORT_VERIFIED',n,'PAGES',len(document),'FIGURES',len(FIGURES[n]),flush=True)
 raw=pd.read_csv(ROOT/'lab_01/results/test_predictions.csv');r=json.loads((ROOT/'lab_01/results/results.json').read_text(encoding='utf-8'));r2=1-np.sum((raw.actual-raw.prediction)**2)/np.sum((raw.actual-raw.actual.mean())**2);assert np.isclose(r2,r['models'][r['winner']]['test']['r2'])
-ann=np.load(ROOT/'lab_05/results/test_predictions.npz');r=json.loads((ROOT/'lab_05/results/results.json').read_text(encoding='utf-8'));assert np.isclose(np.mean(ann['probabilities'].argmax(1)==ann['y']),r['test']['accuracy'])
+ann=np.load(ROOT/lab_name(5)/'results/test_predictions.npz');r=json.loads((ROOT/lab_name(5)/'results/results.json').read_text(encoding='utf-8'));assert np.isclose(np.mean(ann['probabilities'].argmax(1)==ann['y']),r['test']['accuracy'])
 checks['independent_r2']=float(r2);checks['independent_ann_accuracy']=float(np.mean(ann['probabilities'].argmax(1)==ann['y']))
 (ROOT/'analysis/deliverable_checks.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
 print('VERIFICATION_PASSED',json.dumps(checks,ensure_ascii=False),flush=True)

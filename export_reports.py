@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parent
 pythoncom.CoInitialize();word=win32com.client.DispatchEx('Word.Application');word.Visible=False;word.DisplayAlerts=0;word.AutomationSecurity=3
 try:
     for path in sorted(ROOT.glob('lab_*/*.docx')):
-        if sys.argv[1:] and int(path.parent.name.split('_')[1]) not in {int(n) for n in sys.argv[1:]}:
+        if sys.argv[1:] and int(path.parent.name.split('_')[1].split('-')[0]) not in {int(n) for n in sys.argv[1:]}:
             continue
         d=word.Documents.Open(str(path),ReadOnly=False,AddToRecentFiles=False)
         try:

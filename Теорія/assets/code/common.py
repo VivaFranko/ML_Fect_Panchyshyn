@@ -42,8 +42,21 @@ def stable_hash(word):
     return zlib.adler32(word.encode("utf-8"))
 
 
+LABELS = {5: "5-6"}
+
+
+def label(n):
+    """Номер роботи для назв і заголовків: методичка №5-6 - одна робота."""
+    return LABELS.get(n, str(n))
+
+
+def lab_name(n):
+    """Тека роботи: lab_01 ... lab_04, lab_05-06."""
+    return "lab_" + "-".join(f"{int(x):02d}" for x in label(n).split("-"))
+
+
 def folder(n):
-    out = ROOT / f"lab_{n:02d}" / "results"
+    out = ROOT / lab_name(n) / "results"
     out.mkdir(parents=True, exist_ok=True)
     return out
 
